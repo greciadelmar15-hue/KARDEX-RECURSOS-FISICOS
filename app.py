@@ -20,7 +20,7 @@ df_catalogo = cargar_catalogo()
 # --- BARRA LATERAL: REGISTRO DE ENTRADAS Y SALIDAS ---
 with st.sidebar:
     st.header("📝 Registrar Movimiento")
-    with st.form("form_kardex", clear_on_submit=True):
+    with st.form("form_kardex", clear_on_submit=False):
         opciones_prod = df_catalogo["codigo"] + " | " + df_catalogo["nombre"]
         seleccion = st.selectbox("Producto:", options=opciones_prod)
         codigo_sel = seleccion.split(" | ")[0]
@@ -33,15 +33,19 @@ with st.sidebar:
         f_doc = st.text_input("Documento Soporte (ej. FAC-4520 o REQ-890):")
 
         enviado = st.form_submit_button("Guardar en Kardex")
-        if enviado:
-            ok, mensaje = registrar_movimiento_bd(
-                str(f_fecha), codigo_sel, f_tipo, f_cant, f_costo, f_dep, f_doc
-            )
-            if ok:
-                st.success(f"✅ {mensaje}")
-                st.rerun()
-            else:
-                st.error(f"🚫 {mensaje}")
+
+    # Mostrar validación fuera del formulario para garantizar visibilidad
+    if enviado:
+        ok, mensaje = registrar_movimiento_bd(
+            str(f_fecha), codigo_sel, f_tipo, f_cant, f_costo, f_dep, f_doc
+        )
+        if ok:
+            st.toast(f"✅ {mensaje}", icon="✅")
+            st.success(f"✅ {mensaje}")
+            st.rerun()
+        else:
+            st.toast(f"🚫 {mensaje}", icon="🚫")
+            st.error(f"🚫 {mensaje}")
 
 # --- CÁLCULO DEL KARDEX ---
 df_kardex, df_resumen, alertas = calcular_kardex_completo()
